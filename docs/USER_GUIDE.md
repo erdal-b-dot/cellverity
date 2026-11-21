@@ -270,6 +270,7 @@ Automatic boundaries are good in most images; dense clusters, debris or dim cell
 | **Pull edge** | Draw a new arc **alongside** the wrong part of the boundary; its ends are joined to the cell automatically | A whole stretch of the boundary is wrong; an arc inside the cell pulls the boundary in, an arc outside adds the gap to the cell |
 | **Undo / Redo** | ⌘Z / ⇧⌘Z (Windows: Ctrl+Z / Ctrl+Y), 30 steps | Every edit can be undone |
 
+- Switch tools with **⌘1 – ⌘7** (Windows/Linux: **Ctrl+1 – Ctrl+7**), in the order they appear in the menu. The shortcuts and the ⌥ reminder are also shown inside the **Boundary editing** menu on the toolbar.
 - **Draw** creates a new cell (the number changes); **Brush** and **Pull edge** correct an existing cell (**the number stays the same**). Use the latter two to fix a badly outlined boundary.
 - In Split, Draw and Pull edge modes, pan by holding **⌥ Option (Windows: Alt)** while dragging. **In Brush mode ⌥ means erase**; pan with the scroll bars or switch to **Select**.
 - Splitting and merging **preserve the total area**.

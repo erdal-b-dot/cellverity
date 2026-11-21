@@ -1270,18 +1270,33 @@ class MainWindow(QMainWindow):
                 "draw": (T("Çiz"), T("Programın kaçırdığı/yanlış çizdiği hücrenin sınırını fareyle çizin (bırakınca kapanır).\nÇizilen alan diğer hücrelerin üzerine yazar. Kaydırmak için ⌥ ile sürükleyin.")),
                 "brush": (T("Fırça"), T("Var olan bir hücrenin sınırını düzeltir; hücre numarası korunur.\nHücrenin içinden başlayıp eksik kalan yere doğru boyayın → orası hücreye katılır.\n⌥ (Option/Alt) basılı boyarsanız siler. Fırça boyutu yandaki kutudan.")),
                 "reshape": (T("Kenar çek"), T("Var olan bir hücrenin sınırını düzeltir; hücre numarası korunur.\nSınırın yanlış kısmının yanından yeni bir yay çizin → sınır yaya taşınır.\nYayın uçları hücreye kendiliğinden bağlanır. Kaydırmak için ⌥ ile sürükleyin."))}
+        # ⌘1…⌘7: Qt kısayolu menüde sağda kendiliğinden yazar — araçlar böylece kendini tanıtır.
+        # Düz harf (B, E…) KULLANILMAZ: QAction kısayolu odaktaki metin kutusundan önce davranır,
+        # Grup/Deney/Protein alanlarına yazarken harfleri çalardı.
+        tool_keys = {"select": "Ctrl+1", "split": "Ctrl+2", "merge": "Ctrl+3", "delete": "Ctrl+4",
+                     "draw": "Ctrl+5", "brush": "Ctrl+6", "reshape": "Ctrl+7"}
         for key, (txt, tip) in tips.items():
             # İşaretlenebilir DEĞİL: Qt onay imini simgenin sütununa koyuyor ve menüdeki
             # simgeler seçili maddede kayıyordu. Etkin araç kalın yazıyla gösterilir.
             a_ = QAction(txt, self)
             a_.setIcon(theme.icon(key))   # anahtarlar simge dosyalarıyla aynı adda
-            a_.setToolTip(f"<b>{txt}</b><br>{tip.replace(chr(10), '<br>')}")
+            a_.setShortcut(QKeySequence(tool_keys[key]))
+            a_.setShortcutVisibleInContextMenu(True)   # macOS'ta Qt açılır menüde kısayolu gizler
+            a_.setToolTip(f"<b>{txt}</b> ({QKeySequence(tool_keys[key]).toString(QKeySequence.SequenceFormat.NativeText)})"
+                          f"<br>{tip.replace(chr(10), '<br>')}")
             a_.triggered.connect(lambda _, k=key: self.set_edit_mode(k))
             self.edit_acts[key] = a_
         # Beş araç tek açılır düğmede (simgeleriyle): araç çubuğunda yer açılır, diğer düğmeler tam adlarıyla kalır.
         from PySide6.QtWidgets import QMenu, QToolButton
         self.edit_menu = QMenu(T("Sınır düzeltme"), self)
         self.edit_menu.addActions(list(self.edit_acts.values()))
+        self.edit_menu.addSeparator()
+        # Tıklanmaz hatırlatma: ⌥ davranışı başka hiçbir yerde görünmüyordu (yalnız fare ipucunda).
+        for _txt in (T("⌥ Option (Alt) ile boyayın: siler"),
+                     T("⌥ ile sürükleyin: görüntüyü kaydırır")):
+            _m = QAction(_txt, self)
+            _m.setEnabled(False)
+            self.edit_menu.addAction(_m)
         self.edit_btn = QToolButton(self)
         self.edit_btn.setMenu(self.edit_menu)
         self.edit_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)  # tek tıkla açılır
@@ -1717,12 +1732,12 @@ class MainWindow(QMainWindow):
         self._update_edit_btn(mode)
         self._merge_first = None
         self.view.set_mode(mode)
-        hints = {"select": "", "split": T("Ayırma çizgisini hücrenin bir kenarından öbürüne çekin."),
+        hints = {"select": "", "split": T("Ayırma çizgisini hücrenin bir kenarından öbürüne çekin. ⌥ ile sürükle: kaydırır."),
                  "merge": T("Birleştirilecek iki hücreye sırayla tıklayın."), "delete": T("Silinecek bölgeye tıklayın."),
-                 "draw": T("Hücre sınırını fareyle çizin; bırakınca kapanır."),
+                 "draw": T("Hücre sınırını fareyle çizin; bırakınca kapanır. ⌥ ile sürükle: kaydırır."),
                  "brush": T("Hücrenin içinden başlayıp sınıra doğru boyayın — ⌥ basılı: siler."),
-                 "reshape": T("Sınırın yanlış kısmının yanından yeni bir yay çizin.")}
-        self.statusBar().showMessage(hints[mode], 6000)
+                 "reshape": T("Sınırın yanlış kısmının yanından yeni bir yay çizin. ⌥ ile sürükle: kaydırır.")}
+        self.statusBar().showMessage(hints[mode], 12000)   # ⌥ bilgisi okunacak kadar kalsın
 
     def _brush_target(self, pts) -> int:
         """Fırçanın başladığı hücre; boşlukta başladıysa bir fırça yarıçapı kadar yakındaki hücre."""

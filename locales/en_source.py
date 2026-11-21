@@ -282,8 +282,10 @@ EN = {
         "The ends of the arc are joined to the cell automatically. Hold ⌥ and drag to pan.",
     "Hücrenin içinden başlayıp sınıra doğru boyayın — ⌥ basılı: siler.":
         "Start inside the cell and paint towards the boundary — hold ⌥ to erase.",
-    "Sınırın yanlış kısmının yanından yeni bir yay çizin.":
-        "Draw a new arc alongside the wrong part of the boundary.",
+    "Sınırın yanlış kısmının yanından yeni bir yay çizin. ⌥ ile sürükle: kaydırır.":
+        "Draw a new arc alongside the wrong part of the boundary. Hold ⌥ and drag to pan.",
+    "⌥ Option (Alt) ile boyayın: siler": "Paint with ⌥ Option (Alt) held: erases",
+    "⌥ ile sürükleyin: görüntüyü kaydırır": "Drag with ⌥ held: pans the image",
     "Fırçaya düzeltilecek hücrenin içinden başlayın.":
         "Start the brush stroke inside the cell you want to correct.",
     "Fırça hiçbir şeyi değiştirmedi.": "The brush did not change anything.",
@@ -299,10 +301,12 @@ EN = {
     "Hücre olmayan (debris) ya da yanlış bulunmuş bölgeye tıklayın.": "Click a region that is not a cell (debris) or was detected wrongly.",
     "Programın kaçırdığı/yanlış çizdiği hücrenin sınırını fareyle çizin (bırakınca kapanır).\nÇizilen alan diğer hücrelerin üzerine yazar. Kaydırmak için ⌥ ile sürükleyin.":
         "Draw the boundary of a missed or badly outlined cell with the mouse (it closes when released).\nThe drawn area overrides other cells. To pan, drag with ⌥.",
-    "Ayırma çizgisini hücrenin bir kenarından öbürüne çekin.": "Draw the dividing line from one edge of the cell to the other.",
+    "Ayırma çizgisini hücrenin bir kenarından öbürüne çekin. ⌥ ile sürükle: kaydırır.":
+        "Draw the dividing line from one edge of the cell to the other. Hold ⌥ and drag to pan.",
     "Birleştirilecek iki hücreye sırayla tıklayın.": "Click the two cells to merge, one after the other.",
     "Silinecek bölgeye tıklayın.": "Click the region to delete.",
-    "Hücre sınırını fareyle çizin; bırakınca kapanır.": "Draw the cell boundary with the mouse; it closes when released.",
+    "Hücre sınırını fareyle çizin; bırakınca kapanır. ⌥ ile sürükle: kaydırır.":
+        "Draw the cell boundary with the mouse; it closes when released. Hold ⌥ and drag to pan.",
     "✓ {0}  (geri almak için ⌘Z / Ctrl+Z)": "✓ {0}  (⌘Z / Ctrl+Z to undo)",
     "{0} elle düzeltme": "{0} manual edits",
     "Bir hücrenin içine tıklayın.": "Click inside a cell.",

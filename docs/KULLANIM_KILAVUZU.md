@@ -272,6 +272,7 @@ Otomatik sınırlar çoğu görüntüde iyidir; yoğun kümelerde, debris'te ya 
 | **Kenar çek** | Sınırın yanlış kısmının **yanından** yeni bir yay çizin; yayın uçları hücreye kendiliğinden bağlanır | Sınırın bir parçası baştan aşağı yanlışsa; yay içerideyse sınır içeri çekilir, dışarıdaysa boşluk hücreye katılır |
 | **Geri al / Yinele** | ⌘Z / ⇧⌘Z (Windows: Ctrl+Z / Ctrl+Y), 30 adım | Her işlem geri alınabilir |
 
+- Araçlar arasında **⌘1 – ⌘7** ile geçebilirsiniz (Windows/Linux: **Ctrl+1 – Ctrl+7**); sıra menüdeki sıradır. Kısayollar ve ⌥ hatırlatması araç çubuğundaki **Sınır düzeltme** menüsünün içinde de yazar.
 - **Çiz** yeni hücre oluşturur (numara değişir); **Fırça** ve **Kenar çek** var olan hücreyi düzeltir (**numara aynı kalır**). Yanlış çizilmiş bir sınırı düzeltmek için ikincileri kullanın.
 - Böl, Çiz ve Kenar çek modlarında görüntüyü kaydırmak için **⌥ Option (Windows: Alt)** tuşuna basılı tutup sürükleyin. **Fırçada ⌥ silme demektir**; kaydırmak için kaydırma çubuklarını kullanın ya da **Seç** moduna geçin.
 - Bölme ve birleştirmede **toplam alan korunur**.
