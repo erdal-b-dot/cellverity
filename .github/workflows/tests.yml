@@ -12,7 +12,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-14]
+        # macos-14 artık tahsis edilmiyor ('configuration not supported', 0 sn'de düşüyordu → macOS
+        # testleri sessizce hiç koşmuyordu). macos-15 = Apple Silicon, geliştirmenin yapıldığı makineyle
+        # aynı mimari; Intel tarafını build.yml paketlerken deniyor. 'latest' yerine pinli etiket.
+        os: [ubuntu-22.04, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
