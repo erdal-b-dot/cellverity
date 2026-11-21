@@ -967,6 +967,134 @@ def add_cell(labels: np.ndarray, pts, exclude: np.ndarray | None = None) -> tupl
     return out, cid
 
 
+def _path_mask(shape, pts, radius: float = 0.0) -> np.ndarray:
+    """Fare yolunun maskesi. Ardışık noktalar çizgiyle birleştirilir (hızlı harekette boşluk kalmasın),
+    radius >= 1 ise yol o yarıçapta kalınlaştırılır (fırça)."""
+    from skimage.draw import line as _line
+    m = np.zeros(shape, bool)
+    xy = np.asarray(pts, float)
+    if not len(xy):
+        return m
+    ys = np.clip(np.round(xy[:, 1]).astype(int), 0, shape[0] - 1)
+    xs = np.clip(np.round(xy[:, 0]).astype(int), 0, shape[1] - 1)
+    m[ys, xs] = True
+    for i in range(len(xy) - 1):
+        rr, cc = _line(int(ys[i]), int(xs[i]), int(ys[i + 1]), int(xs[i + 1]))
+        m[rr, cc] = True
+    if radius >= 1:
+        m = ndi.binary_dilation(m, morphology.disk(int(round(radius))))
+    return m
+
+
+def _largest_piece(mask: np.ndarray) -> np.ndarray:
+    """Maskenin en büyük bağlı parçası (kopuk kırıntıları atar)."""
+    lab = measure.label(mask)
+    if lab.max() <= 1:
+        return mask
+    sizes = np.bincount(lab.ravel())[1:]
+    return lab == 1 + int(np.argmax(sizes))
+
+
+def _drop_orphans(out: np.ndarray, before: np.ndarray, touched) -> None:
+    """Üzerine yazılan komşu hücrelerden kopan kırıntıları eski sahibine bırakmadan temizler (yerinde)."""
+    for other in touched:
+        rest = measure.label(out == other)
+        if rest.max() > 1:
+            sizes = np.bincount(rest.ravel())[1:]
+            out[(rest > 0) & (rest != 1 + int(np.argmax(sizes)))] = 0
+
+
+def paint_cell(labels: np.ndarray, pts, cid: int, radius_px: float, erase: bool = False,
+               exclude: np.ndarray | None = None) -> tuple[np.ndarray, int]:
+    """Fırça — var olan bir hücrenin sınırını yol boyunca düzeltir. Hücre numarası korunur.
+
+    erase=False: boyanan pikseller cid'e geçer (başka hücrelerin üzerine yazar; kullanıcının eli esastır).
+                 Hücrenin ana gövdesinden kopuk kalan boya eski sahibine geri verilir.
+    erase=True:  boyanan piksellerden yalnızca cid'e ait olanlar silinir (hücre küçülür).
+    Dönen: (yeni etiketler, değişen piksel sayısı).
+    """
+    out = labels.copy()
+    if cid <= 0:
+        return out, 0
+    brush = _path_mask(labels.shape, pts, max(1.0, float(radius_px)))
+    if exclude is not None:
+        brush &= ~exclude
+    if not brush.any():
+        return out, 0
+    if erase:
+        hit = brush & (out == cid)
+        if not hit.any():
+            return out, 0
+        out[hit] = 0
+        body = _largest_piece(out == cid)
+        out[(out == cid) & ~body] = 0
+        return out, int(hit.sum())
+    changed = brush & (out != cid)
+    if not changed.any():
+        return out, 0
+    touched = np.setdiff1d(np.unique(out[changed]), [0, cid])
+    out[brush] = cid
+    # hücreye bitişik olmayan boya lekesi kalmasın → o pikseller eski sahibine döner
+    body = _largest_piece(out == cid)
+    stray = (out == cid) & ~body
+    if stray.any():
+        out[stray] = labels[stray]
+    _drop_orphans(out, labels, touched)
+    return out, int((out != labels).sum())
+
+
+def reshape_cell(labels: np.ndarray, pts, exclude: np.ndarray | None = None,
+                 width: int = 2) -> tuple[np.ndarray, int]:
+    """Kenar çekme — var olan bir hücrenin sınırının yanlış kısmının yerine yeni bir yay çizilir.
+
+    Yay, düzeltilecek sınır parçasının yanından çizilir; uçları hücreye kendiliğinden bağlanır.
+    İki aday hesaplanır — sınırı yaya kadar İÇERİ çekmek, ya da yay ile eski sınır arasındaki
+    boşluğu hücreye katmak — ve hangisi hücreyi daha çok değiştiriyorsa o uygulanır
+    (kullanıcı sınırı nereye çektiyse oraya). Hücre numarası korunur.
+    Dönen: (yeni etiketler, düzeltilen hücre numarası | 0).
+    """
+    out = labels.copy()
+    arc = _path_mask(labels.shape, pts, 0)
+    if not arc.any():
+        return out, 0
+    near = ndi.binary_dilation(arc, morphology.disk(max(6, int(width) * 4)))
+    vals = labels[near]
+    vals = vals[vals > 0]
+    if not vals.size:
+        return out, 0
+    cid = int(np.bincount(vals).argmax())
+    mask = labels == cid
+    disk_w = morphology.disk(max(1, int(width)))
+    cut = ndi.binary_dilation(arc, disk_w)
+    # Yayın uçlarını hücrenin en yakın pikseline bağla: kapalı halka olmadan ne kesme ne doldurma olur.
+    ys, xs = np.nonzero(mask)
+    xy = np.asarray(pts, float)
+    for ex, ey in (xy[0], xy[-1]):
+        j = int(np.argmin((ys - ey) ** 2 + (xs - ex) ** 2))
+        link = _path_mask(labels.shape, [(ex, ey), (float(xs[j]), float(ys[j]))], 0)
+        cut |= ndi.binary_dilation(link, disk_w)
+    inner = mask & ~cut
+    trimmed = _largest_piece(inner) if inner.any() else mask
+    # açma (opening) yayın kapalı alan çevrelemeyen kuyruğunu atar, dolan cebi bırakır
+    grown = morphology.opening(ndi.binary_fill_holes(mask | cut),
+                               morphology.disk(max(2, int(width) + 1))).astype(bool) | mask
+    if exclude is not None:
+        trimmed = trimmed & ~exclude
+        grown = grown & ~exclude
+    a0 = int(mask.sum())
+    d_trim, d_grow = abs(int(trimmed.sum()) - a0), abs(int(grown.sum()) - a0)
+    if not d_trim and not d_grow:
+        return out, 0
+    new = trimmed if d_trim >= d_grow else grown
+    if new.sum() < 20 or np.array_equal(new, mask):
+        return out, 0
+    touched = np.setdiff1d(np.unique(labels[new & ~mask]), [0, cid])
+    out[mask & ~new] = 0
+    out[new] = cid
+    _drop_orphans(out, labels, touched)
+    return out, cid
+
+
 def relabeled(a: "Analysis", labels: np.ndarray) -> "Analysis":
     """Düzeltilmiş etiketlerle yeni Analysis (hücre listesi ve değen çiftler güncellenir)."""
     from dataclasses import replace

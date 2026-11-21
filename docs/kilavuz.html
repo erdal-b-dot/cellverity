@@ -144,7 +144,7 @@ Monterey'de Apple Silicon paketi için <strong>macOS 12.3 veya üstü</strong> g
 <p><strong>İndirme adresi:</strong> https://github.com/erdal-b-dot/cellverity/releases (en yeni sürüm en üstte).</p>
 <p><strong>Başka bir bilgisayara aktarmak:</strong> paket dosyasını paylaşım bağlantısı, USB bellek ya da e-postayla (≈100 MB) gönderin, ya da yukarıdaki indirme adresini paylaşın. Yeni paket üretmek: kaynak kod klasöründe <code>./build_mac.sh</code> (Mac) / <code>build_windows.bat</code> (Windows).</p>
 <p><strong>Güncellemeler:</strong> program açılırken (günde en çok bir kez) GitHub'a yalnızca <em>en son sürüm hangisi?</em> diye sorar; yeni sürüm varsa <strong>İndir / Bu sürümü atla / Daha sonra</strong> penceresi çıkar. Görüntü ya da veri gönderilmez. Kapatmak için <strong>Yardım ▸ Açılışta güncellemeleri denetle</strong>; elle denetim <strong>Yardım ▸ Güncellemeleri denetle…</strong>. Kullandığınız sürüm ve derleme bilgisi: <strong>Yardım ▸ Hakkında / sürüm bilgisi</strong> (hata bildirirken <em>Bilgileri kopyala</em>).</p>
-<p><strong>Görünüm:</strong> <strong>Görünüm ▸ Tema</strong> — <em>Koyu</em> (varsayılan) ya da <em>Sistem</em> (işletim sisteminin açık/koyu görünümü); yeniden açılışta uygulanır. Görüntünün çevresi iki temada da koyu kalır. Simgelerde yalnızca üç renk vardır: <strong>FITC aç</strong> yeşil, <strong>DAPI aç</strong> mavi, <strong>Sil</strong> kırmızı. Pencere daraldığında araç çubukları yazıları gizleyip yalnızca simgeleri gösterir (yazı, fareyle üzerine gelince görünür).</p>
+<p><strong>Görünüm:</strong> <strong>Görünüm ▸ Tema</strong> — <em>Koyu</em> (varsayılan), <em>Açık</em> ya da <em>Sistem</em>; yeniden açılışta uygulanır. <strong>Açık</strong>, işletim sisteminden bağımsız olarak her zaman açık zemin kullanır; <strong>Sistem</strong> bilgisayarınızın görünümünü izler, yani bilgisayarınız koyu moddaysa program da koyu açılır. Görüntünün çevresi iki temada da koyu kalır. Simgelerde yalnızca üç renk vardır: <strong>FITC aç</strong> yeşil, <strong>DAPI aç</strong> mavi, <strong>Sil</strong> kırmızı. Pencere daraldığında araç çubukları yazıları gizleyip yalnızca simgeleri gösterir (yazı, fareyle üzerine gelince görünür).</p>
 <h3 id="22-gelistirici-kurulumu-kaynak-koddan">2.2 Geliştirici kurulumu (kaynak koddan)</h3>
 <p>Python ortamıyla çalıştırmak isterseniz (güncellemeleri <code>git pull</code> ile almak için):
 - Mac: <code>./install_mac.sh</code>, sonra <code>./run_desktop.command</code>
@@ -203,7 +203,7 @@ Program Fiji'yi şu yerlerde kendisi arar: <code>İndirilenler/Fiji</code>, <cod
 </tr>
 <tr>
 <td><strong>2. araç çubuğu</strong></td>
-<td><strong>Sınır düzeltme:</strong> Seç · Böl · Birleştir · Sil · Çiz · Geri al · Yinele — <strong>Sonuçlar:</strong> tabloya ekle · toplu ölç · Excel · Grafik · Fiji ile doğrula</td>
+<td><strong>Sınır düzeltme:</strong> Seç · Böl · Birleştir · Sil · Çiz · Fırça · Kenar çek · Geri al · Yinele — <strong>Sonuçlar:</strong> tabloya ekle · toplu ölç · Excel · Grafik · Fiji ile doğrula</td>
 </tr>
 <tr>
 <td><strong>Görüntü alanı</strong></td>
@@ -235,6 +235,10 @@ Program Fiji'yi şu yerlerde kendisi arar: <code>İndirilenler/Fiji</code>, <cod
 <tr>
 <td><strong>Sarı</strong></td>
 <td>Seçili (ölçülen) hücre</td>
+</tr>
+<tr>
+<td><strong>Turuncu</strong></td>
+<td>Kalite kontrolünden kalan hücre (ölçülmez — <a href="#12-uyarilar-ne-anlama-gelir-ne-yapmali">Bölüm 12</a>)</td>
 </tr>
 <tr>
 <td><strong>Mor</strong></td>
@@ -386,7 +390,17 @@ Program Fiji'yi şu yerlerde kendisi arar: <code>İndirilenler/Fiji</code>, <cod
 <tr>
 <td><strong>Çiz</strong></td>
 <td>Hücre sınırını fareyle çizin; bırakınca kapanır</td>
-<td>Kaçırılan hücre ya da kötü çizilmiş sınır (çizim, altındaki hücrelerin üzerine yazar)</td>
+<td><strong>Kaçırılan</strong> hücre (yeni hücre oluşturur, yeni numara alır)</td>
+</tr>
+<tr>
+<td><strong>Fırça</strong></td>
+<td>Hücrenin içinden başlayıp eksik kalan yere doğru boyayın. <strong>⌥ (Alt)</strong> basılı boyarsanız siler. Fırça boyutu yandaki kutudan</td>
+<td>Var olan bir hücrenin sınırı az bir yerde yanlışsa — <strong>hücre numarası ve ölçümü korunur</strong></td>
+</tr>
+<tr>
+<td><strong>Kenar çek</strong></td>
+<td>Sınırın yanlış kısmının <strong>yanından</strong> yeni bir yay çizin; yayın uçları hücreye kendiliğinden bağlanır</td>
+<td>Sınırın bir parçası baştan aşağı yanlışsa; yay içerideyse sınır içeri çekilir, dışarıdaysa boşluk hücreye katılır</td>
 </tr>
 <tr>
 <td><strong>Geri al / Yinele</strong></td>
@@ -396,9 +410,10 @@ Program Fiji'yi şu yerlerde kendisi arar: <code>İndirilenler/Fiji</code>, <cod
 </tbody>
 </table>
 <ul>
-<li>Böl ve Çiz modlarında görüntüyü kaydırmak için <strong>⌥ Option (Windows: Alt)</strong> tuşuna basılı tutup sürükleyin.</li>
+<li><strong>Çiz</strong> yeni hücre oluşturur (numara değişir); <strong>Fırça</strong> ve <strong>Kenar çek</strong> var olan hücreyi düzeltir (<strong>numara aynı kalır</strong>). Yanlış çizilmiş bir sınırı düzeltmek için ikincileri kullanın.</li>
+<li>Böl, Çiz ve Kenar çek modlarında görüntüyü kaydırmak için <strong>⌥ Option (Windows: Alt)</strong> tuşuna basılı tutup sürükleyin. <strong>Fırçada ⌥ silme demektir</strong>; kaydırmak için kaydırma çubuklarını kullanın ya da <strong>Seç</strong> moduna geçin.</li>
 <li>Bölme ve birleştirmede <strong>toplam alan korunur</strong>.</li>
-<li>Düzeltmeler Excel'de <strong>Manual_edits</strong> sütununa yazılır (ör. <em>birleştir 1+2; böl 1</em>).</li>
+<li>Düzeltmeler Excel'de <strong>Manual_edits</strong> sütununa yazılır (ör. <em>birleştir 1+2; böl 1; brush paint 6; reshape 6</em>).</li>
 <li>Ölçek değeri değiştirilince görüntü yeniden analiz edilir ve <strong>düzeltmeler sıfırlanır</strong> (altta uyarı çıkar). Önce kalibrasyonu, sonra düzeltmeleri yapın.</li>
 </ul>
 <hr />

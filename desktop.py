@@ -46,7 +46,7 @@ import report
 from batch import guess_kind
 
 APP_NAME = "CellVerity"
-VERSION = "2.2.0"
+VERSION = "2.3.0-dev"
 CONCEPT_DOI = "10.5281/zenodo.23860020"  # tüm sürümler (her zaman en yenisine yönlendirir)
 RELEASE_DOIS = {"2.0.0": "10.5281/zenodo.23860021", "2.1.0": "10.5281/zenodo.23884562", "2.2.0": "10.5281/zenodo.23978391"}  # sürüme özel DOI'ler
 AUTOSAVE = Path.home() / "Documents" / "CellVerity" / "otomatik_kayit.xlsx"
@@ -169,9 +169,9 @@ class ImageView(QGraphicsView):
     """
     clicked = Signal(int, int)
     box_moved = Signal(int, int, int)
-    path_drawn = Signal(list)          # çizim/bölme modunda fareyle çizilen yol [(x, y), …]
+    path_drawn = Signal(list, bool)    # fareyle çizilen yol [(x, y), …] ve silme bayrağı (fırçada ⌥)
     context = Signal(int, int, object)  # sağ tık: (y, x, ekran konumu)
-    DRAW_MODES = ("split", "draw")
+    DRAW_MODES = ("split", "draw", "brush", "reshape")
     BOX_COLOR = QColor(255, 60, 60)
 
     def __init__(self):
@@ -181,6 +181,8 @@ class ImageView(QGraphicsView):
         self.mode = "select"
         self._path = None  # çizilmekte olan yol (sahne koordinatları)
         self._path_item = None
+        self._erase = False       # fırçada ⌥ basılıyken çizildi mi
+        self.brush_radius = 8     # fırça yarıçapı (piksel); araç çubuğundaki kutudan değişir
         self.box_items: list[tuple[QGraphicsRectItem, QGraphicsSimpleTextItem]] = []
         self.setMouseTracking(True)
         self.setScene(QGraphicsScene(self))
@@ -258,12 +260,22 @@ class ImageView(QGraphicsView):
             return
         self._press = e.position().toPoint()
         alt = bool(e.modifiers() & Qt.KeyboardModifier.AltModifier)
-        if self.mode in self.DRAW_MODES and e.button() == Qt.MouseButton.LeftButton and not alt:
+        # Fırçada ⌥ kaydırma değil SİLME demektir (ImageJ'deki gibi); kaydırma çubuklarıyla kaydırılır.
+        if (self.mode in self.DRAW_MODES and e.button() == Qt.MouseButton.LeftButton
+                and (not alt or self.mode == "brush")):
             pt = self.mapToScene(self._press)
             self._path = [(pt.x(), pt.y())]
-            color = QColor(0, 230, 255) if self.mode == "split" else QColor(255, 220, 0)
-            pen = QPen(color, 2)
-            pen.setCosmetic(True)  # yakınlaştırmadan bağımsız kalınlık
+            self._erase = bool(alt) and self.mode == "brush"
+            if self.mode == "brush":
+                # Kalınlık sahne biriminde (cosmetic değil): iz, boyanacak alanın gerçek genişliğidir.
+                pen = QPen(QColor(255, 140, 0) if self._erase else QColor(0, 230, 255),
+                           max(2, 2 * int(self.brush_radius)))
+                pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+                pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            else:
+                color = QColor(0, 230, 255) if self.mode in ("split", "reshape") else QColor(255, 220, 0)
+                pen = QPen(color, 2)
+                pen.setCosmetic(True)  # yakınlaştırmadan bağımsız kalınlık
             self._path_item = self.scene().addPath(QPainterPath(), pen)
             return
         if self.mode in self.DRAW_MODES and alt:  # ⌥ + sürükle → kaydır
@@ -310,8 +322,9 @@ class ImageView(QGraphicsView):
             pts, self._path = self._path, None
             self.scene().removeItem(self._path_item)
             self._path_item = None
-            if len(pts) >= 2 and (e.position().toPoint() - self._press).manhattanLength() >= 5:
-                self.path_drawn.emit(pts)
+            moved = (e.position().toPoint() - self._press).manhattanLength() >= 5
+            if len(pts) >= 1 and (moved or self.mode == "brush"):  # fırçada tek dokunuş da boyar
+                self.path_drawn.emit(pts, self._erase)
             self._press = None
             return
         if self.mode in self.DRAW_MODES:
@@ -494,7 +507,7 @@ class InfoPanel(QWidget):
         rl.addLayout(row)
         lay.addWidget(res)
 
-        legend = QLabel(T("<b>Çizgiler</b><br><span style='color:#9a9a9a'>━</span> hücre sınırı (numaralı)<br><span style='color:#d4b000'>━</span> seçili hücre (ölçülür)<br><span style='color:#ff00ff'>━</span> çekirdek sınırı (DAPI'den)<br><span style='color:#ff3c3c'>□</span> background kutusu"))
+        legend = QLabel(T("<b>Çizgiler</b><br><span style='color:#9a9a9a'>━</span> hücre sınırı (numaralı)<br><span style='color:#d4b000'>━</span> seçili hücre (ölçülür)<br><span style='color:#ff8c00'>━</span> QC uyarısı olan hücre (ölçülmez)<br><span style='color:#ff00ff'>━</span> çekirdek sınırı (DAPI'den)<br><span style='color:#ff3c3c'>□</span> background kutusu"))
         lay.addSpacing(8)
         lay.addWidget(legend)
         lay.addSpacing(12)
@@ -1249,21 +1262,22 @@ class MainWindow(QMainWindow):
         m.addActions([self.a_roi, self.a_ij])
         m.addSeparator()
         m.addAction(self.a_reset)
-        self.edit_group = QActionGroup(self)
         self.edit_acts = {}
         tips = {"select": (T("Seç"), T("Hücreye tıklayarak seçin/bırakın; kutuları sürükleyin; görüntüyü sürükleyerek kaydırın.")),
                 "split": (T("Böl"), T("Yapışık hücrelerin üzerine ayırma çizgisi çekin → hücre çizgiden bölünür.\nKaydırmak için ⌥ (Option/Alt) tuşuyla sürükleyin.")),
                 "merge": (T("Birleştir"), T("Önce bir hücreye, sonra birleşeceği komşusuna tıklayın.")),
                 "delete": (T("Sil"), T("Hücre olmayan (debris) ya da yanlış bulunmuş bölgeye tıklayın.")),
-                "draw": (T("Çiz"), T("Programın kaçırdığı/yanlış çizdiği hücrenin sınırını fareyle çizin (bırakınca kapanır).\nÇizilen alan diğer hücrelerin üzerine yazar. Kaydırmak için ⌥ ile sürükleyin."))}
+                "draw": (T("Çiz"), T("Programın kaçırdığı/yanlış çizdiği hücrenin sınırını fareyle çizin (bırakınca kapanır).\nÇizilen alan diğer hücrelerin üzerine yazar. Kaydırmak için ⌥ ile sürükleyin.")),
+                "brush": (T("Fırça"), T("Var olan bir hücrenin sınırını düzeltir; hücre numarası korunur.\nHücrenin içinden başlayıp eksik kalan yere doğru boyayın → orası hücreye katılır.\n⌥ (Option/Alt) basılı boyarsanız siler. Fırça boyutu yandaki kutudan.")),
+                "reshape": (T("Kenar çek"), T("Var olan bir hücrenin sınırını düzeltir; hücre numarası korunur.\nSınırın yanlış kısmının yanından yeni bir yay çizin → sınır yaya taşınır.\nYayın uçları hücreye kendiliğinden bağlanır. Kaydırmak için ⌥ ile sürükleyin."))}
         for key, (txt, tip) in tips.items():
-            a_ = QAction(txt, self, checkable=True)
+            # İşaretlenebilir DEĞİL: Qt onay imini simgenin sütununa koyuyor ve menüdeki
+            # simgeler seçili maddede kayıyordu. Etkin araç kalın yazıyla gösterilir.
+            a_ = QAction(txt, self)
             a_.setIcon(theme.icon(key))   # anahtarlar simge dosyalarıyla aynı adda
             a_.setToolTip(f"<b>{txt}</b><br>{tip.replace(chr(10), '<br>')}")
             a_.triggered.connect(lambda _, k=key: self.set_edit_mode(k))
-            self.edit_group.addAction(a_)
             self.edit_acts[key] = a_
-        self.edit_acts["select"].setChecked(True)
         # Beş araç tek açılır düğmede (simgeleriyle): araç çubuğunda yer açılır, diğer düğmeler tam adlarıyla kalır.
         from PySide6.QtWidgets import QMenu, QToolButton
         self.edit_menu = QMenu(T("Sınır düzeltme"), self)
@@ -1272,7 +1286,21 @@ class MainWindow(QMainWindow):
         self.edit_btn.setMenu(self.edit_menu)
         self.edit_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)  # tek tıkla açılır
         self.edit_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.edit_btn.setToolTip(T("Sınır düzeltme aracı — tıklayın: Seç, Böl, Birleştir, Sil, Çiz"))
+        self.edit_btn.setToolTip(T("Sınır düzeltme aracı — tıklayın: Seç, Böl, Birleştir, Sil, Çiz, Fırça, Kenar çek"))
+        # Fırça boyutu: yalnızca fırça seçiliyken görünür.
+        self.brush_box = QWidget()
+        _bl = QHBoxLayout(self.brush_box)
+        _bl.setContentsMargins(8, 0, 2, 0)
+        _bl.setSpacing(4)
+        _bl.addWidget(QLabel(T("Fırça boyutu:")))
+        self.brush_size = QSpinBox()
+        self.brush_size.setRange(1, 60)
+        self.brush_size.setValue(self.view.brush_radius)
+        self.brush_size.setSuffix(" px")
+        self.brush_size.setToolTip(T("Fırçanın yarıçapı (piksel). İz, boyanacak alanın gerçek genişliğinde görünür."))
+        self.brush_size.valueChanged.connect(lambda v: setattr(self.view, "brush_radius", int(v)))
+        _bl.addWidget(self.brush_size)
+        self.brush_box.setVisible(False)
         self._update_edit_btn("select")
         self.a_undo = act(T("Geri al"), self.undo, QKeySequence.StandardKey.Undo, icon="undo")
         self.a_redo = act(T("Yinele"), self.redo, QKeySequence.StandardKey.Redo, icon="redo")
@@ -1304,7 +1332,8 @@ class MainWindow(QMainWindow):
         tm = m.addMenu(T("Tema"))
         tg = QActionGroup(self)
         cur_theme = QSettings(*SETTINGS_ID).value("theme", "dark")
-        for key, label in (("dark", T("Koyu (varsayılan)")), ("system", T("Sistem"))):
+        for key, label in (("dark", T("Koyu (varsayılan)")), ("light", T("Açık")),
+                           ("system", T("Sistem (işletim sistemini izler)"))):
             a_ = QAction(label, self, checkable=True)
             a_.setChecked(cur_theme == key)
             a_.triggered.connect(lambda _, k=key: self.set_theme(k))
@@ -1360,6 +1389,8 @@ class MainWindow(QMainWindow):
         tb2.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         tb2.setIconSize(QSize(16, 16))
         tb2.addWidget(self.edit_btn)
+        self.brush_act = tb2.addWidget(self.brush_box)
+        self.brush_act.setVisible(False)
         tb2.addSeparator()
         tb2.addActions([self.a_undo, self.a_redo])
         self.edit_info = QLabel()
@@ -1675,6 +1706,12 @@ class MainWindow(QMainWindow):
         a_ = self.edit_acts[mode]
         self.edit_btn.setIcon(a_.icon())
         self.edit_btn.setText(T("Sınır düzeltme: {0}").format(a_.text()))
+        for key, other in self.edit_acts.items():   # etkin araç kalın yazıyla
+            f = other.font()
+            f.setBold(key == mode)
+            other.setFont(f)
+        if getattr(self, "brush_act", None) is not None:   # araç çubuğu kurulduktan sonra
+            self.brush_act.setVisible(mode == "brush")
 
     def set_edit_mode(self, mode):
         self._update_edit_btn(mode)
@@ -1682,12 +1719,50 @@ class MainWindow(QMainWindow):
         self.view.set_mode(mode)
         hints = {"select": "", "split": T("Ayırma çizgisini hücrenin bir kenarından öbürüne çekin."),
                  "merge": T("Birleştirilecek iki hücreye sırayla tıklayın."), "delete": T("Silinecek bölgeye tıklayın."),
-                 "draw": T("Hücre sınırını fareyle çizin; bırakınca kapanır.")}
+                 "draw": T("Hücre sınırını fareyle çizin; bırakınca kapanır."),
+                 "brush": T("Hücrenin içinden başlayıp sınıra doğru boyayın — ⌥ basılı: siler."),
+                 "reshape": T("Sınırın yanlış kısmının yanından yeni bir yay çizin.")}
         self.statusBar().showMessage(hints[mode], 6000)
 
-    def on_path(self, pts):
+    def _brush_target(self, pts) -> int:
+        """Fırçanın başladığı hücre; boşlukta başladıysa bir fırça yarıçapı kadar yakındaki hücre."""
+        a = self.analysis
+        h, w = a.labels.shape
+        x0, y0 = int(round(pts[0][0])), int(round(pts[0][1]))
+        if not (0 <= y0 < h and 0 <= x0 < w):
+            return 0
+        cid = int(a.labels[y0, x0])
+        if cid:
+            return cid
+        r = max(2, int(self.view.brush_radius))
+        near = a.labels[max(0, y0 - r):y0 + r + 1, max(0, x0 - r):x0 + r + 1]
+        vals = near[near > 0]
+        return int(np.bincount(vals).argmax()) if vals.size else 0
+
+    def on_path(self, pts, erase=False):
         a = self.analysis
         if a is None:
+            return
+        if self.view.mode == "brush":
+            cid = self._brush_target(pts)
+            if not cid:
+                self.statusBar().showMessage(T("Fırçaya düzeltilecek hücrenin içinden başlayın."), 5000)
+                return
+            new, changed = core.paint_cell(a.labels, pts, cid, self.view.brush_radius, erase, a.exclude)
+            if not changed:
+                self.statusBar().showMessage(T("Fırça hiçbir şeyi değiştirmedi."), 4000)
+                return
+            self.selected.add(cid)
+            self.apply_edit(new, ("brush erase " if erase else "brush paint ") + str(cid))
+            return
+        if self.view.mode == "reshape":
+            new, cid = core.reshape_cell(a.labels, pts, a.exclude)
+            if not cid:
+                self.statusBar().showMessage(
+                    T("Yay hiçbir sınırı değiştirmedi — düzeltilecek parçanın yanından, hücreye değecek şekilde çizin."), 6000)
+                return
+            self.selected.add(cid)
+            self.apply_edit(new, f"reshape {cid}")
             return
         if self.view.mode == "split":
             new, split = core.split_cells(a.labels, pts)
@@ -2318,7 +2393,9 @@ class MainWindow(QMainWindow):
 
     def set_theme(self, key: str):
         QSettings(*SETTINGS_ID).setValue("theme", key)
-        message(self, "info", T("Tema, program yeniden açıldığında uygulanır."))
+        note = T("“Sistem” işletim sisteminin görünümünü izler: bilgisayarınız koyu moddaysa program da koyu açılır. "
+                 "Her zaman açık zemin için “Açık” seçin.") if key == "system" else ""
+        message(self, "info", T("Tema, program yeniden açıldığında uygulanır.") + ("\n\n" + note if note else ""))
 
     # ---------------------------------------------------------- güncelleme denetimi
     def _toggle_autoupdate(self, on: bool):

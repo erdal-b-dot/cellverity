@@ -26,13 +26,16 @@ ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 ICONS = ROOT / "assets" / "icons"
 QSS = ROOT / "theme.qss"
 
-# İki görünüm: "dark" (varsayılan, bu dosyanın asıl teması) ve "system" (işletim sisteminin açık görünümü;
-# yalnızca durum renkleri ve simgeler açık zemine göre koyulaşır). Seçim Görünüm ▸ Tema'dan, yeniden açılışta.
-# Görüntünün çevresi (canvas) iki görünümde de koyu kalır: floresan koyu zeminde değerlendirilir.
+# Üç görünüm, Görünüm ▸ Tema'dan seçilir (yeniden açılışta uygulanır):
+#   "dark"   — varsayılan, bu dosyanın asıl teması
+#   "light"  — açık tema; işletim sisteminden BAĞIMSIZ, her zaman açık zemin
+#   "system" — işletim sisteminin görünümü; macOS/Windows koyu moddaysa program da koyu olur
+# Görüntünün çevresi (canvas) üç görünümde de koyu kalır: floresan koyu zeminde değerlendirilir.
 MODE = "dark"
 
 COLORS = {
-    "canvas":    "#1b1b1b",   # görüntünün çevresi
+    "canvas":    "#1b1b1b",   # görüntünün çevresi — açık temada da koyu kalır
+    "base":      "#1b1b1b",   # girdi ve liste zemini (QPalette.Base)
     "canvas_text": "#9d9d9d", # görüntü alanındaki yönlendirme yazısı
     "header":    "#262626",   # panel başlıkları, durum çubuğu
     "panel":     "#2b2b2b",   # paneller ve dock'lar
@@ -81,6 +84,16 @@ LIGHT = dict(DARK, **{
     "bad_bg": "#fbe4e4", "good_bg": "#e3f4e6", "warn_bg": "#fdf3d8",
 })
 
+# Gerçek açık tema: zeminler de açık. (LIGHT yalnızca "system" görünümü içindir; orada zeminleri
+# işletim sistemi verir, bu yüzden LIGHT'ın zemin renkleri koyu kalır ve kullanılmaz.)
+LIGHT_FULL = dict(LIGHT, **{
+    "canvas": "#1b1b1b", "canvas_text": "#9d9d9d",   # görüntü çevresi koyu kalır
+    "base":   "#ffffff",
+    "header": "#e9e9e9", "panel": "#f3f3f3", "chrome": "#e6e6e6",
+    "bar":    "#dcdcdc", "field": "#ffffff", "button": "#e2e2e2", "active": "#c9c9c9",
+    "line":   "#c2c2c2", "line_soft": "#d9d9d9",
+})
+
 LIGHT_QSS = """
 QLabel#hint, QLabel#toolhint { color: $dim; }
 QLabel#toolhint { padding-left: 8px; }
@@ -107,11 +120,17 @@ def _os_dark() -> bool:
 
 
 def set_mode(mode: str) -> None:
-    """'dark' | 'system'. Simgeler ve renkler ilk kullanımda önbelleğe alınır: pencereler kurulmadan önce çağrılmalı."""
+    """'dark' | 'light' | 'system'. Simgeler ve renkler ilk kullanımda önbelleğe alınır:
+    pencereler kurulmadan önce çağrılmalıdır."""
     global MODE
-    MODE = mode if mode in ("dark", "system") else "dark"
+    MODE = mode if mode in ("dark", "light", "system") else "dark"
     COLORS.clear()
-    COLORS.update(DARK if MODE == "dark" or _os_dark() else LIGHT)
+    if MODE == "light":
+        COLORS.update(LIGHT_FULL)          # işletim sisteminden bağımsız: her zaman açık
+    elif MODE == "dark":
+        COLORS.update(DARK)
+    else:                                   # "system": zeminleri işletim sistemi verir,
+        COLORS.update(DARK if _os_dark() else LIGHT)   # yazı/simge rengi ona göre seçilir
     _source.cache_clear()
     icon.cache_clear()
 
@@ -193,7 +212,7 @@ def _palette() -> QPalette:
     roles = {
         QPalette.ColorRole.Window: c["panel"],
         QPalette.ColorRole.WindowText: c["text"],
-        QPalette.ColorRole.Base: c["canvas"],
+        QPalette.ColorRole.Base: c["base"],
         QPalette.ColorRole.AlternateBase: c["chrome"],
         QPalette.ColorRole.Text: c["text"],
         QPalette.ColorRole.Button: c["button"],
@@ -234,6 +253,7 @@ def apply(app) -> None:
     if MODE == "system":  # işletim sisteminin görünümü; yalnızca adlandırılmış etiketler/düğmeler biçimlenir
         app.setStyleSheet(Template(LIGHT_QSS).substitute(COLORS))
         return
+    # "dark" ve "light": renkleri tamamen program belirler, işletim sistemi karışmaz.
     app.setStyle("Fusion")   # yoksa Windows yerel stili QSS'i ve vurgu rengini ezer
     app.setPalette(_palette())
     app.setStyleSheet(stylesheet())

@@ -230,6 +230,57 @@ def test_manual_edits():
     assert a2.cell_ids == [1, 2, 3] and a2.labels is S
 
 
+def test_brush_and_reshape():
+    """Fırça ve kenar çekme (v2.3): var olan hücrenin sınırını düzeltir, hücre numarasını korur.
+
+    Sentetik iki hücre; birinde dışarı taşan 10x18 px'lik hatalı çıkıntı var. Her iki aracın da
+    çıkıntıyı temizlemesi, hücreyi büyütebilmesi ve hiçbir hücreyi kopuk parçaya bölmemesi beklenir.
+    """
+    from skimage import measure
+
+    def scene():
+        L = np.zeros((120, 160), int)
+        L[20:80, 20:70] = 1
+        L[20:80, 90:140] = 2
+        L[45:55, 70:88] = 1          # hücre 1'in hatalı çıkıntısı
+        return L
+
+    def connected(L):
+        return all(measure.label(L == c).max() == 1 for c in np.unique(L) if c)
+
+    L = scene()
+    a1 = int((L == 1).sum())
+
+    # Fırça — sil: çıkıntının üzerinden geç; hücre 1 küçülür, hücre 2'ye dokunulmaz
+    out, changed = core.paint_cell(L, [(x, 50.0) for x in range(70, 89)], 1, radius_px=6, erase=True)
+    assert changed and (out == 1).sum() < a1 and (out == 2).sum() == (L == 2).sum() and connected(out)
+
+    # Fırça — ekle: hücre 1 büyür, numarası aynı kalır
+    out, changed = core.paint_cell(L, [(x, 30.0) for x in range(60, 80)], 1, radius_px=5)
+    assert changed and (out == 1).sum() > a1 and set(np.unique(out)) == {0, 1, 2}
+
+    # Fırça — hücreden kopuk yere boyarsa leke bırakmaz (eski sahibine geri verir)
+    out, changed = core.paint_cell(L, [(x, 110.0) for x in range(30, 50)], 1, radius_px=4)
+    assert not changed and np.array_equal(out, L)
+
+    # Kenar çekme — içeri: çıkıntının dibinden yay → hücre küçülür
+    out, cid = core.reshape_cell(L, [(70.0, y) for y in range(40, 61)])
+    assert cid == 1 and (out == 1).sum() < a1 and connected(out)
+
+    # Kenar çekme — dışarı: hücre 2'nin kenarından dışarı kavis → hücre büyür
+    out, cid = core.reshape_cell(L, [(90.0, 30.0), (87.0, 35.0), (85.0, 45.0),
+                                     (85.0, 55.0), (87.0, 65.0), (90.0, 70.0)])
+    assert cid == 2 and (out == 2).sum() > (L == 2).sum() and connected(out)
+
+    # Hiçbir hücrenin yakınında olmayan yay hiçbir şeyi değiştirmez
+    out, cid = core.reshape_cell(L, [(5.0, y) for y in range(100, 115)])
+    assert cid == 0 and np.array_equal(out, L)
+
+    # Komşunun üzerine taşan düzeltme komşuyu parçalamaz
+    out, cid = core.reshape_cell(L, [(88.0, 20.0), (95.0, 35.0), (95.0, 45.0), (88.0, 60.0)])
+    assert cid and set(np.unique(out)) == {0, 1, 2} and connected(out)
+
+
 def test_fiji_bridge():
     """Fiji kuruluysa: aynı ROI'leri Fiji'nin kendi Measure motoru (Analyzer) ölçer → birebir aynı olmalı."""
     require_private()

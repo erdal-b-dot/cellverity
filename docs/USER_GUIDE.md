@@ -97,7 +97,7 @@ Download from **https://github.com/erdal-b-dot/cellverity/releases** (newest ver
 
 **Updates:** at startup (at most once a day) the program only asks GitHub *which is the latest version?*; if a new version exists, a **Download / Skip this version / Later** dialog appears. No images or data are sent. Turn it off with **Help ▸ Check for updates at startup**; check manually with **Help ▸ Check for updates…**. Your version and build: **Help ▸ About / version info** (use *Copy info* when reporting a problem).
 
-**Appearance:** **View ▸ Theme** — *Dark* (default) or *System* (the operating system's light/dark appearance); applied at the next start. The area around the image stays dark in both. Only three icons are coloured: **Open FITC** green, **Open DAPI** blue, **Delete** red. When the window is narrow, toolbars hide their labels and show icons only (the label appears on hover).
+**Appearance:** **View ▸ Theme** — *Dark* (default), *Light* or *System*; applied at the next start. **Light** always uses a light background regardless of the operating system; **System** follows your computer's appearance, so if your computer is in dark mode the program opens dark too. The area around the image stays dark in both. Only three icons are coloured: **Open FITC** green, **Open DAPI** blue, **Delete** red. When the window is narrow, toolbars hide their labels and show icons only (the label appears on hover).
 
 ### 2.2 Running from source
 With a Python environment (to receive updates via `git pull`):
@@ -157,7 +157,7 @@ With many images, use **Batch-measure folder** (⌘B) instead of steps 4–6 ([S
 |---|---|
 | **Menus** | File · Results · Fiji · Edit · View · Help |
 | **Toolbar 1** | Open FITC · Open DAPI · Close images · Fit/Zoom in/Zoom out · **Display:** FITC / DAPI / Merged · Nucleus outlines |
-| **Toolbar 2** | **Boundary editing:** Select · Split · Merge · Delete · Draw · Undo · Redo — **Results:** add to table · batch · Excel · Plot · Verify with Fiji |
+| **Toolbar 2** | **Boundary editing:** Select · Split · Merge · Delete · Draw · Brush · Pull edge · Undo · Redo — **Results:** add to table · batch · Excel · Plot · Verify with Fiji |
 | **Image area** | Mouse wheel: zoom · Drag: pan · Click: select cell |
 | **Right panel** | Files, scale bar, calibration, objective, counts, cell-separation indicator, cell selection, background settings, results (group, experiment), legend, display brightness |
 | **Bottom tabs** | Cells · Background boxes · Collected results · Group summary |
@@ -168,6 +168,7 @@ With many images, use **Batch-measure folder** (⌘B) instead of steps 4–6 ([S
 |---|---|
 | Grey, numbered | Cell boundary found by the program |
 | **Yellow** | Selected (measured) cell |
+| **Orange** | Cell that failed quality control (not measured — [Section 12](#12-warnings-what-they-mean-and-what-to-do)) |
 | **Magenta** | Nucleus boundary found in DAPI |
 | **Red square** (BG1, BG2…) | Background box |
 
@@ -264,12 +265,15 @@ Automatic boundaries are good in most images; dense clusters, debris or dim cell
 | **Split** | Draw a line across touching cells **from one edge to the other** | Two (or more) cells were counted as one |
 | **Merge** | Click one cell, then its neighbour | One cell was split in two |
 | **Delete** | Click the region | Debris or a non-cell region |
-| **Draw** | Draw the cell boundary with the mouse; it closes when released | A missed cell or a poorly outlined boundary (the drawing overrides cells beneath) |
+| **Draw** | Draw the cell boundary with the mouse; it closes when released | A **missed** cell (creates a new cell with a new number) |
+| **Brush** | Start inside the cell and paint towards the missing part. Hold **⌥ (Alt)** while painting to erase. Brush size is set in the box beside it | A small part of an existing cell's boundary is wrong — **the cell number and its measurement are kept** |
+| **Pull edge** | Draw a new arc **alongside** the wrong part of the boundary; its ends are joined to the cell automatically | A whole stretch of the boundary is wrong; an arc inside the cell pulls the boundary in, an arc outside adds the gap to the cell |
 | **Undo / Redo** | ⌘Z / ⇧⌘Z (Windows: Ctrl+Z / Ctrl+Y), 30 steps | Every edit can be undone |
 
-- In Split and Draw modes, pan by holding **⌥ Option (Windows: Alt)** while dragging.
+- **Draw** creates a new cell (the number changes); **Brush** and **Pull edge** correct an existing cell (**the number stays the same**). Use the latter two to fix a badly outlined boundary.
+- In Split, Draw and Pull edge modes, pan by holding **⌥ Option (Windows: Alt)** while dragging. **In Brush mode ⌥ means erase**; pan with the scroll bars or switch to **Select**.
 - Splitting and merging **preserve the total area**.
-- Edits are written to the **Manual_edits** column in Excel (e.g. *merge 1+2; split 1*).
+- Edits are written to the **Manual_edits** column in Excel (e.g. *merge 1+2; split 1; brush paint 6; reshape 6*).
 - Changing the scale value re-analyses the image and **resets the edits** (a warning appears below). Calibrate first, then edit.
 
 ---

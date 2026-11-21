@@ -142,7 +142,7 @@ h1+p+hr+h2{break-before:avoid}table{display:table;break-inside:auto}tr,blockquot
    Categories=Science;</code>
    Then search <em>CellVerity</em> in <strong>Activities</strong>; right-click ▸ <strong>Add to Favorites</strong>. For a new version, replace the AppImage under the same name.</p>
 <p><strong>Updates:</strong> at startup (at most once a day) the program only asks GitHub <em>which is the latest version?</em>; if a new version exists, a <strong>Download / Skip this version / Later</strong> dialog appears. No images or data are sent. Turn it off with <strong>Help ▸ Check for updates at startup</strong>; check manually with <strong>Help ▸ Check for updates…</strong>. Your version and build: <strong>Help ▸ About / version info</strong> (use <em>Copy info</em> when reporting a problem).</p>
-<p><strong>Appearance:</strong> <strong>View ▸ Theme</strong> — <em>Dark</em> (default) or <em>System</em> (the operating system's light/dark appearance); applied at the next start. The area around the image stays dark in both. Only three icons are coloured: <strong>Open FITC</strong> green, <strong>Open DAPI</strong> blue, <strong>Delete</strong> red. When the window is narrow, toolbars hide their labels and show icons only (the label appears on hover).</p>
+<p><strong>Appearance:</strong> <strong>View ▸ Theme</strong> — <em>Dark</em> (default), <em>Light</em> or <em>System</em>; applied at the next start. <strong>Light</strong> always uses a light background regardless of the operating system; <strong>System</strong> follows your computer's appearance, so if your computer is in dark mode the program opens dark too. The area around the image stays dark in both. Only three icons are coloured: <strong>Open FITC</strong> green, <strong>Open DAPI</strong> blue, <strong>Delete</strong> red. When the window is narrow, toolbars hide their labels and show icons only (the label appears on hover).</p>
 <h3 id="22-running-from-source">2.2 Running from source</h3>
 <p>With a Python environment (to receive updates via <code>git pull</code>):
 - macOS: <code>./install_mac.sh</code>, then <code>./run_desktop.command</code>
@@ -202,7 +202,7 @@ The program looks for Fiji in <code>Downloads/Fiji</code>, <code>Applications/Fi
 </tr>
 <tr>
 <td><strong>Toolbar 2</strong></td>
-<td><strong>Boundary editing:</strong> Select · Split · Merge · Delete · Draw · Undo · Redo — <strong>Results:</strong> add to table · batch · Excel · Plot · Verify with Fiji</td>
+<td><strong>Boundary editing:</strong> Select · Split · Merge · Delete · Draw · Brush · Pull edge · Undo · Redo — <strong>Results:</strong> add to table · batch · Excel · Plot · Verify with Fiji</td>
 </tr>
 <tr>
 <td><strong>Image area</strong></td>
@@ -234,6 +234,10 @@ The program looks for Fiji in <code>Downloads/Fiji</code>, <code>Applications/Fi
 <tr>
 <td><strong>Yellow</strong></td>
 <td>Selected (measured) cell</td>
+</tr>
+<tr>
+<td><strong>Orange</strong></td>
+<td>Cell that failed quality control (not measured — <a href="#12-warnings-what-they-mean-and-what-to-do">Section 12</a>)</td>
 </tr>
 <tr>
 <td><strong>Magenta</strong></td>
@@ -385,7 +389,17 @@ The program looks for Fiji in <code>Downloads/Fiji</code>, <code>Applications/Fi
 <tr>
 <td><strong>Draw</strong></td>
 <td>Draw the cell boundary with the mouse; it closes when released</td>
-<td>A missed cell or a poorly outlined boundary (the drawing overrides cells beneath)</td>
+<td>A <strong>missed</strong> cell (creates a new cell with a new number)</td>
+</tr>
+<tr>
+<td><strong>Brush</strong></td>
+<td>Start inside the cell and paint towards the missing part. Hold <strong>⌥ (Alt)</strong> while painting to erase. Brush size is set in the box beside it</td>
+<td>A small part of an existing cell's boundary is wrong — <strong>the cell number and its measurement are kept</strong></td>
+</tr>
+<tr>
+<td><strong>Pull edge</strong></td>
+<td>Draw a new arc <strong>alongside</strong> the wrong part of the boundary; its ends are joined to the cell automatically</td>
+<td>A whole stretch of the boundary is wrong; an arc inside the cell pulls the boundary in, an arc outside adds the gap to the cell</td>
 </tr>
 <tr>
 <td><strong>Undo / Redo</strong></td>
@@ -395,9 +409,10 @@ The program looks for Fiji in <code>Downloads/Fiji</code>, <code>Applications/Fi
 </tbody>
 </table>
 <ul>
-<li>In Split and Draw modes, pan by holding <strong>⌥ Option (Windows: Alt)</strong> while dragging.</li>
+<li><strong>Draw</strong> creates a new cell (the number changes); <strong>Brush</strong> and <strong>Pull edge</strong> correct an existing cell (<strong>the number stays the same</strong>). Use the latter two to fix a badly outlined boundary.</li>
+<li>In Split, Draw and Pull edge modes, pan by holding <strong>⌥ Option (Windows: Alt)</strong> while dragging. <strong>In Brush mode ⌥ means erase</strong>; pan with the scroll bars or switch to <strong>Select</strong>.</li>
 <li>Splitting and merging <strong>preserve the total area</strong>.</li>
-<li>Edits are written to the <strong>Manual_edits</strong> column in Excel (e.g. <em>merge 1+2; split 1</em>).</li>
+<li>Edits are written to the <strong>Manual_edits</strong> column in Excel (e.g. <em>merge 1+2; split 1; brush paint 6; reshape 6</em>).</li>
 <li>Changing the scale value re-analyses the image and <strong>resets the edits</strong> (a warning appears below). Calibrate first, then edit.</li>
 </ul>
 <hr />

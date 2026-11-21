@@ -101,7 +101,7 @@ Görüntüleriniz bilgisayarınızdan dışarı **hiçbir yere gönderilmez**; p
 
 **Güncellemeler:** program açılırken (günde en çok bir kez) GitHub'a yalnızca *en son sürüm hangisi?* diye sorar; yeni sürüm varsa **İndir / Bu sürümü atla / Daha sonra** penceresi çıkar. Görüntü ya da veri gönderilmez. Kapatmak için **Yardım ▸ Açılışta güncellemeleri denetle**; elle denetim **Yardım ▸ Güncellemeleri denetle…**. Kullandığınız sürüm ve derleme bilgisi: **Yardım ▸ Hakkında / sürüm bilgisi** (hata bildirirken *Bilgileri kopyala*).
 
-**Görünüm:** **Görünüm ▸ Tema** — *Koyu* (varsayılan) ya da *Sistem* (işletim sisteminin açık/koyu görünümü); yeniden açılışta uygulanır. Görüntünün çevresi iki temada da koyu kalır. Simgelerde yalnızca üç renk vardır: **FITC aç** yeşil, **DAPI aç** mavi, **Sil** kırmızı. Pencere daraldığında araç çubukları yazıları gizleyip yalnızca simgeleri gösterir (yazı, fareyle üzerine gelince görünür).
+**Görünüm:** **Görünüm ▸ Tema** — *Koyu* (varsayılan), *Açık* ya da *Sistem*; yeniden açılışta uygulanır. **Açık**, işletim sisteminden bağımsız olarak her zaman açık zemin kullanır; **Sistem** bilgisayarınızın görünümünü izler, yani bilgisayarınız koyu moddaysa program da koyu açılır. Görüntünün çevresi iki temada da koyu kalır. Simgelerde yalnızca üç renk vardır: **FITC aç** yeşil, **DAPI aç** mavi, **Sil** kırmızı. Pencere daraldığında araç çubukları yazıları gizleyip yalnızca simgeleri gösterir (yazı, fareyle üzerine gelince görünür).
 
 ### 2.2 Geliştirici kurulumu (kaynak koddan)
 Python ortamıyla çalıştırmak isterseniz (güncellemeleri `git pull` ile almak için):
@@ -159,7 +159,7 @@ Program ne kadar iyi olursa olsun, ölçümün geçerliliği görüntüye bağl�
 |---|---|
 | **Menüler** | Dosya · Sonuçlar · Fiji · Düzelt · Görünüm · Yardım |
 | **1. araç çubuğu** | FITC aç · DAPI aç · Görüntüleri kapat · Sığdır/Yakınlaştır/Uzaklaştır · **Görüntü:** FITC / DAPI / Birleşik · Çekirdek sınırları |
-| **2. araç çubuğu** | **Sınır düzeltme:** Seç · Böl · Birleştir · Sil · Çiz · Geri al · Yinele — **Sonuçlar:** tabloya ekle · toplu ölç · Excel · Grafik · Fiji ile doğrula |
+| **2. araç çubuğu** | **Sınır düzeltme:** Seç · Böl · Birleştir · Sil · Çiz · Fırça · Kenar çek · Geri al · Yinele — **Sonuçlar:** tabloya ekle · toplu ölç · Excel · Grafik · Fiji ile doğrula |
 | **Görüntü alanı** | Fare tekerleği: yakınlaştır · Sürükle: kaydır · Tıkla: hücre seç |
 | **Sağ panel** | Dosyalar, ölçek çubuğu, kalibrasyon, objektif, sayılar, hücre ayırma göstergesi, hücre seçimi, background ayarları, sonuçlar (grup, deney), çizgi açıklaması, görüntü parlaklığı |
 | **Alt sekmeler** | Hücreler · Background kutuları · Biriken sonuçlar · Grup özeti |
@@ -170,6 +170,7 @@ Program ne kadar iyi olursa olsun, ölçümün geçerliliği görüntüye bağl�
 |---|---|
 | Gri, numaralı | Programın bulduğu hücre sınırı |
 | **Sarı** | Seçili (ölçülen) hücre |
+| **Turuncu** | Kalite kontrolünden kalan hücre (ölçülmez — [Bölüm 12](#12-uyarilar-ne-anlama-gelir-ne-yapmali)) |
 | **Mor** | DAPI'den bulunan çekirdek sınırı |
 | **Kırmızı kare** (BG1, BG2…) | Background kutusu |
 
@@ -266,12 +267,15 @@ Otomatik sınırlar çoğu görüntüde iyidir; yoğun kümelerde, debris'te ya 
 | **Böl** | Yapışık hücrelerin üzerine **bir kenardan öbür kenara** çizgi çekin | İki (veya daha çok) hücre tek hücre sayıldıysa |
 | **Birleştir** | Önce bir hücreye, sonra komşusuna tıklayın | Bir hücre ikiye bölündüyse |
 | **Sil** | Bölgeye tıklayın | Debris ya da hücre olmayan bölge |
-| **Çiz** | Hücre sınırını fareyle çizin; bırakınca kapanır | Kaçırılan hücre ya da kötü çizilmiş sınır (çizim, altındaki hücrelerin üzerine yazar) |
+| **Çiz** | Hücre sınırını fareyle çizin; bırakınca kapanır | **Kaçırılan** hücre (yeni hücre oluşturur, yeni numara alır) |
+| **Fırça** | Hücrenin içinden başlayıp eksik kalan yere doğru boyayın. **⌥ (Alt)** basılı boyarsanız siler. Fırça boyutu yandaki kutudan | Var olan bir hücrenin sınırı az bir yerde yanlışsa — **hücre numarası ve ölçümü korunur** |
+| **Kenar çek** | Sınırın yanlış kısmının **yanından** yeni bir yay çizin; yayın uçları hücreye kendiliğinden bağlanır | Sınırın bir parçası baştan aşağı yanlışsa; yay içerideyse sınır içeri çekilir, dışarıdaysa boşluk hücreye katılır |
 | **Geri al / Yinele** | ⌘Z / ⇧⌘Z (Windows: Ctrl+Z / Ctrl+Y), 30 adım | Her işlem geri alınabilir |
 
-- Böl ve Çiz modlarında görüntüyü kaydırmak için **⌥ Option (Windows: Alt)** tuşuna basılı tutup sürükleyin.
+- **Çiz** yeni hücre oluşturur (numara değişir); **Fırça** ve **Kenar çek** var olan hücreyi düzeltir (**numara aynı kalır**). Yanlış çizilmiş bir sınırı düzeltmek için ikincileri kullanın.
+- Böl, Çiz ve Kenar çek modlarında görüntüyü kaydırmak için **⌥ Option (Windows: Alt)** tuşuna basılı tutup sürükleyin. **Fırçada ⌥ silme demektir**; kaydırmak için kaydırma çubuklarını kullanın ya da **Seç** moduna geçin.
 - Bölme ve birleştirmede **toplam alan korunur**.
-- Düzeltmeler Excel'de **Manual_edits** sütununa yazılır (ör. *birleştir 1+2; böl 1*).
+- Düzeltmeler Excel'de **Manual_edits** sütununa yazılır (ör. *birleştir 1+2; böl 1; brush paint 6; reshape 6*).
 - Ölçek değeri değiştirilince görüntü yeniden analiz edilir ve **düzeltmeler sıfırlanır** (altta uyarı çıkar). Önce kalibrasyonu, sonra düzeltmeleri yapın.
 
 ---

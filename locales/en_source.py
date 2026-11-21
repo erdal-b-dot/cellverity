@@ -23,7 +23,8 @@ EN = {
     "Ölç": "Measure",
     "Örtüşme": "Overlap",
     "Durum": "Status",
-    "Sınır düzeltme aracı — tıklayın: Seç, Böl, Birleştir, Sil, Çiz": "Boundary editing tool — click: Select, Split, Merge, Delete, Draw",
+    "Sınır düzeltme aracı — tıklayın: Seç, Böl, Birleştir, Sil, Çiz, Fırça, Kenar çek":
+        "Boundary editing tool — click: Select, Split, Merge, Delete, Draw, Brush, Pull edge",
     "Sınır düzeltme: {0}": "Boundary editing: {0}",
     "Excel…": "Excel…",
     "Toplu ölç…": "Batch…",
@@ -33,7 +34,13 @@ EN = {
     "Tema": "Theme",
     "Koyu (varsayılan)": "Dark (default)",
     "Sistem": "System",
+    "Açık": "Light",
+    "Sistem (işletim sistemini izler)": "System (follows the operating system)",
     "Tema, program yeniden açıldığında uygulanır.": "The theme is applied when the program is restarted.",
+    "“Sistem” işletim sisteminin görünümünü izler: bilgisayarınız koyu moddaysa program da koyu açılır. "
+    "Her zaman açık zemin için “Açık” seçin.":
+        "“System” follows your operating system's appearance: if your computer is in dark mode, the program "
+        "opens dark too. Choose “Light” for a light background at all times.",
     "Güncellemeleri denetle…": "Check for updates…",
     "Açılışta güncellemeleri denetle": "Check for updates at startup",
     "Program açılırken (günde en çok bir kez) GitHub'a yalnızca 'en son sürüm hangisi?' diye sorar; görüntü ya da veri gönderilmez.":
@@ -174,8 +181,8 @@ EN = {
     "  <span style='color:{warn}'>(kaydedilmedi)</span>": "  <span style='color:{warn}'>(not saved)</span>",
     "Excel'e kaydet…": "Save to Excel…",
     "Grafik…": "Plot…",
-    "<b>Çizgiler</b><br><span style='color:#9a9a9a'>━</span> hücre sınırı (numaralı)<br><span style='color:#d4b000'>━</span> seçili hücre (ölçülür)<br><span style='color:#ff00ff'>━</span> çekirdek sınırı (DAPI'den)<br><span style='color:#ff3c3c'>□</span> background kutusu":
-        "<b>Outlines</b><br><span style='color:#9a9a9a'>━</span> cell boundary (numbered)<br><span style='color:#d4b000'>━</span> selected cell (measured)<br><span style='color:#ff00ff'>━</span> nucleus boundary (from DAPI)<br><span style='color:#ff3c3c'>□</span> background box",
+    "<b>Çizgiler</b><br><span style='color:#9a9a9a'>━</span> hücre sınırı (numaralı)<br><span style='color:#d4b000'>━</span> seçili hücre (ölçülür)<br><span style='color:#ff8c00'>━</span> QC uyarısı olan hücre (ölçülmez)<br><span style='color:#ff00ff'>━</span> çekirdek sınırı (DAPI'den)<br><span style='color:#ff3c3c'>□</span> background kutusu":
+        "<b>Outlines</b><br><span style='color:#9a9a9a'>━</span> cell boundary (numbered)<br><span style='color:#d4b000'>━</span> selected cell (measured)<br><span style='color:#ff8c00'>━</span> cell with a QC warning (not measured)<br><span style='color:#ff00ff'>━</span> nucleus boundary (from DAPI)<br><span style='color:#ff3c3c'>□</span> background box",
     "<b>Görüntü parlaklığı</b> (yalnız ekran; ölçümü etkilemez)": "<b>Display brightness</b> (screen only; does not affect measurement)",
     "⚠️ Birbirine değen hücreler varsa aynı alanın DAPI görüntüsünü mutlaka yükleyin.":
         "⚠️ If cells touch each other, always load the DAPI image of the same field.",
@@ -256,6 +263,32 @@ EN = {
     "Birleştir": "Merge",
     "Sil": "Delete",
     "Çiz": "Draw",
+    "Fırça": "Brush",
+    "Kenar çek": "Pull edge",
+    "Fırça boyutu:": "Brush size:",
+    "Fırçanın yarıçapı (piksel). İz, boyanacak alanın gerçek genişliğinde görünür.":
+        "Brush radius in pixels. The stroke is drawn at the true width of the area it will paint.",
+    "Var olan bir hücrenin sınırını düzeltir; hücre numarası korunur.\n"
+    "Hücrenin içinden başlayıp eksik kalan yere doğru boyayın → orası hücreye katılır.\n"
+    "⌥ (Option/Alt) basılı boyarsanız siler. Fırça boyutu yandaki kutudan.":
+        "Corrects the boundary of an existing cell; the cell number is kept.\n"
+        "Start inside the cell and paint towards the missing part → it is added to the cell.\n"
+        "Hold ⌥ (Option/Alt) while painting to erase instead. Brush size is set in the box beside it.",
+    "Var olan bir hücrenin sınırını düzeltir; hücre numarası korunur.\n"
+    "Sınırın yanlış kısmının yanından yeni bir yay çizin → sınır yaya taşınır.\n"
+    "Yayın uçları hücreye kendiliğinden bağlanır. Kaydırmak için ⌥ ile sürükleyin.":
+        "Corrects the boundary of an existing cell; the cell number is kept.\n"
+        "Draw a new arc alongside the wrong part of the boundary → the boundary moves to the arc.\n"
+        "The ends of the arc are joined to the cell automatically. Hold ⌥ and drag to pan.",
+    "Hücrenin içinden başlayıp sınıra doğru boyayın — ⌥ basılı: siler.":
+        "Start inside the cell and paint towards the boundary — hold ⌥ to erase.",
+    "Sınırın yanlış kısmının yanından yeni bir yay çizin.":
+        "Draw a new arc alongside the wrong part of the boundary.",
+    "Fırçaya düzeltilecek hücrenin içinden başlayın.":
+        "Start the brush stroke inside the cell you want to correct.",
+    "Fırça hiçbir şeyi değiştirmedi.": "The brush did not change anything.",
+    "Yay hiçbir sınırı değiştirmedi — düzeltilecek parçanın yanından, hücreye değecek şekilde çizin.":
+        "The arc did not change any boundary — draw it alongside the part to be corrected, touching the cell.",
     "Geri al": "Undo",
     "Yinele": "Redo",
     "Hücreye tıklayarak seçin/bırakın; kutuları sürükleyin; görüntüyü sürükleyerek kaydırın.":
