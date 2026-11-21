@@ -13,8 +13,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from PySide6.QtCore import QObject, QRectF, QSettings, QSize, Qt, QThread, Signal
-from PySide6.QtGui import (QAction, QActionGroup, QBrush, QColor, QFont, QImage, QKeySequence, QPainter,
-                           QPainterPath, QPen, QPixmap)
+from PySide6.QtGui import (QAction, QActionGroup, QBrush, QColor, QCursor, QFont, QImage, QKeySequence,
+                           QNativeGestureEvent, QPainter, QPainterPath, QPen, QPixmap)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog,
                                QDockWidget, QLineEdit, QPlainTextEdit, QProgressBar,
                                QFileDialog, QFormLayout, QFrame, QGraphicsPixmapItem, QGraphicsRectItem,
@@ -232,11 +232,56 @@ class ImageView(QGraphicsView):
         if not self.item.pixmap().isNull():
             self.fitInView(self.item, Qt.AspectRatioMode.KeepAspectRatio)
 
+    # Yakınlaştırma sınırları: görüntü ne noktaya küçülebilir ne de ölçüsüz büyüyebilir.
+    MIN_SCALE, MAX_SCALE = 0.05, 40.0
+
     def zoom(self, f: float):
-        self.scale(f, f)
+        s = self.transform().m11() or 1.0
+        f = min(max(f, self.MIN_SCALE / s), self.MAX_SCALE / s)
+        if abs(f - 1.0) > 1e-4:
+            self.scale(f, f)
 
     def wheelEvent(self, e):
-        self.zoom(1.25 if e.angleDelta().y() > 0 else 0.8)
+        """Fare tekerleği yakınlaştırır; trackpad'de iki parmak kaydırma görüntüyü KAYDIRIR.
+
+        Trackpad tek harekette onlarca olay gönderir; her olayda sabit oranla yakınlaştırmak
+        görüntüyü bir anda noktaya indiriyordu (2.2.0 ve öncesi). Trackpad'de yakınlaştırmak için
+        çimdikleme (pinch) ya da ⌘/Ctrl + iki parmakla kaydırma kullanılır.
+        """
+        zoom_mod = bool(e.modifiers() & (Qt.KeyboardModifier.ControlModifier
+                                         | Qt.KeyboardModifier.MetaModifier))
+        if not e.pixelDelta().isNull() and not zoom_mod:
+            super().wheelEvent(e)                     # QGraphicsView kaydırır
+            return
+        d = e.angleDelta().y() or e.pixelDelta().y()
+        if d:
+            self.zoom(1.0015 ** max(-500, min(500, d)))   # bir fare çentiği (±120) ≈ ×1.20
+        e.accept()
+
+    def event(self, e):
+        # macOS trackpad: çimdikleme → yakınlaştırma. Olaylar sürekli aktığı için oran küçüktür.
+        if (isinstance(e, QNativeGestureEvent)
+                and e.gestureType() == Qt.NativeGestureType.ZoomNativeGesture):
+            self.zoom(1.0 + e.value())
+            return True
+        return super().event(e)
+
+    def cell_under_cursor(self):
+        """İmlecin altındaki görüntü pikseli → (y, x, ekran konumu); imleç görüntünün dışındaysa None.
+
+        Klavye kısayolu sağ tıkla aynı menüyü açabilsin diye: trackpad'de sağ tık (iki parmak)
+        zahmetli, ⌘⇧D ile aynı menü imlecin altındaki hücre için açılır.
+        """
+        vp = self.viewport()
+        gpos = QCursor.pos()
+        local = vp.mapFromGlobal(gpos)
+        if not vp.rect().contains(local):
+            return None
+        pt = self.mapToScene(local)
+        pm = self.item.pixmap()
+        if pm.isNull() or not (0 <= pt.x() < pm.width() and 0 <= pt.y() < pm.height()):
+            return None
+        return int(pt.y()), int(pt.x()), gpos
 
     # ------------------------------------------------------- kutular
     def set_boxes(self, boxes):
@@ -1340,6 +1385,9 @@ class MainWindow(QMainWindow):
         self.a_redo = act(T("Yinele"), self.redo, QKeySequence.StandardKey.Redo, icon="redo")
         self.a_undo.setEnabled(False)
         self.a_redo.setEnabled(False)
+        self.a_exclude = act(T("Dışla / dışlamayı kaldır…"), self.exclude_at_cursor, "Ctrl+Shift+D")
+        self.a_exclude.setToolTip(T("İmlecin altındaki hücrenin dışlama menüsünü açar — sağ tıkın klavye karşılığı.\n"
+                                    "Menü açıkken 1…6 tuşları gerekçeyi doğrudan seçer, 0 dışlamayı kaldırır."))
         self.a_fiji_verify = act(T("Fiji ile doğrula"), self.fiji_verify, "Ctrl+Shift+F", icon="fiji-verify")
         self.a_fiji_verify.setToolTip(T("Seçili hücreleri ve background kutularını Fiji'nin kendi 'Measure' motoruna arka planda ölçtürür ve sonuçları programınkilerle yan yana koyar."))
         self.a_fiji_open = act(T("Fiji'de aç (görüntü + ROI'ler + Measure)"), self.fiji_open, icon="fiji-open")
@@ -1356,6 +1404,8 @@ class MainWindow(QMainWindow):
         m.addAction(act(T("Kalibrasyonu elle gir (µm/piksel)…"), lambda: self.ask_calibration(missing=False)))
         m.addSeparator()
         m.addActions(list(self.edit_acts.values()))
+        m.addSeparator()
+        m.addAction(self.a_exclude)
         m.addSeparator()
         m.addActions([self.a_undo, self.a_redo])
         m = self.menuBar().addMenu(T("Görünüm"))
@@ -1893,11 +1943,13 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         menu.addSection(T("Hücre {0}").format(cid))
         if cid in self.exclusions:
-            undo = menu.addAction(T("Dışlamayı kaldır ({0})").format(T(core.MANUAL_REASONS[self.exclusions[cid]])))
+            undo = menu.addAction("&0  " + T("Dışlamayı kaldır ({0})").format(
+                T(core.MANUAL_REASONS[self.exclusions[cid]])))
             undo.triggered.connect(lambda: self._set_exclusion(cid, None))
         else:
-            for code, label in core.MANUAL_REASONS.items():
-                act_ = menu.addAction(T("Dışla: {0}").format(T(label)))
+            # Menü açıkken 1…6 tuşları gerekçeyi doğrudan seçer (trackpad'e dokunmadan çalışmak için).
+            for i, (code, label) in enumerate(core.MANUAL_REASONS.items(), 1):
+                act_ = menu.addAction(f"&{i}  " + T("Dışla: {0}").format(T(label)))
                 act_.triggered.connect(lambda _=False, c=code: self._set_exclusion(cid, c))
         qc = self.qc_failed().get(cid)
         if qc:
@@ -1905,6 +1957,17 @@ class MainWindow(QMainWindow):
             info = menu.addAction(T("QC: {0}").format(", ".join(T(core.QC_REASONS.get(f, f)) for f in qc.split(";"))))
             info.setEnabled(False)
         menu.exec(gpos)
+
+    def exclude_at_cursor(self):
+        """⌘⇧D / Ctrl+Shift+D — sağ tıkın klavye karşılığı: imlecin altındaki hücrenin dışlama menüsü."""
+        if self.analysis is None:
+            return
+        hit = self.view.cell_under_cursor()
+        if hit is None or not int(self.analysis.labels[hit[0], hit[1]]):
+            self.statusBar().showMessage(
+                T("Önce fareyi dışlanacak hücrenin üstüne getirin, sonra ⌘⇧D (Ctrl+Shift+D)."), 5000)
+            return
+        self.on_context(*hit)
 
     def _set_exclusion(self, cid, code):
         if code is None:

@@ -505,6 +505,11 @@ EN = {
     "Hücre {0}": "Cell {0}",
     "Dışlamayı kaldır ({0})": "Remove exclusion ({0})",
     "Dışla: {0}": "Exclude: {0}",
+    "Dışla / dışlamayı kaldır…": "Exclude / undo exclusion…",
+    "İmlecin altındaki hücrenin dışlama menüsünü açar — sağ tıkın klavye karşılığı.\nMenü açıkken 1…6 tuşları gerekçeyi doğrudan seçer, 0 dışlamayı kaldırır.":
+        "Opens the exclusion menu for the cell under the pointer — the keyboard equivalent of right-click.\nWith the menu open, keys 1…6 pick the reason directly and 0 removes the exclusion.",
+    "Önce fareyi dışlanacak hücrenin üstüne getirin, sonra ⌘⇧D (Ctrl+Shift+D).":
+        "Point at the cell you want to exclude, then press ⌘⇧D (Ctrl+Shift+D).",
     "QC: {0}": "QC: {0}",
     "<span style='color:{warn}'>QC: {0} hücre</span> · <span style='color:{bad}'>elle dışlanan: {1}</span>":
         "<span style='color:{warn}'>QC: {0} cells</span> · <span style='color:{bad}'>manually excluded: {1}</span>",
