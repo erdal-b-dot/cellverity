@@ -148,6 +148,7 @@ EN = {
     "Tüm hücreleri seç": "Select all cells",
     "Seçimi temizle": "Clear selection",
     "Seçili: —": "Selected: —",
+    "Seçili hücre numaraları:\n{0}": "Selected cell numbers:\n{0}",
     "Seçili: {0} / {1} hücre": "Selected: {0} / {1} cells",
     "Otomatik": "Automatic",
     "Elle": "Manual",

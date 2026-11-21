@@ -212,6 +212,7 @@ Known values for DP74 + cellSens: **20 µm = 138 px → 0.1449 µm/px (40×)**; 
 ### 6.4 Selecting cells
 - **Click** a cell → it turns yellow and is measured; click again → deselected.
 - **Select all cells** / **Clear selection**.
+- Below the buttons you see **Selected: 5 / 47 cells** and, on the next line, the numbers of the selected cells (**#1, 3–5, 10**). Consecutive numbers are collapsed into ranges, so selecting everything shows a single **#1–47**. The numbers can be selected with the mouse and copied; if the list is too long for the panel, the full list is in the tooltip.
 - Do not measure cells **cut off** at the image border (their area is incomplete).
 
 ### 6.4.1 Quality control and documented exclusion

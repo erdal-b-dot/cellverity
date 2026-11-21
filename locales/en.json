@@ -253,6 +253,7 @@
  "Sağ tık: hücreyi gerekçesiyle dışla (kırmızı).": "Right-click: exclude a cell with a reason (red).",
  "Seç": "Select",
  "Seçilenleri ölç ve tabloya ekle": "Measure selected and add to table",
+ "Seçili hücre numaraları:\n{0}": "Selected cell numbers:\n{0}",
  "Seçili hücreleri ve background kutularını Fiji'nin kendi 'Measure' motoruna arka planda ölçtürür ve sonuçları programınkilerle yan yana koyar.": "Has Fiji's own 'Measure' engine measure the selected cells and background boxes in the background and shows the results side by side with the program's.",
  "Seçili hücrelerin ölçümlerini biriken tabloya ekler (⌘↩ / Ctrl+Enter).\nAynı görüntü yeniden eklenirse eskisinin yerine geçer.": "Adds the measurements of the selected cells to the results table (⌘↩ / Ctrl+Enter).\nRe-adding the same image replaces its previous entry.",
  "Seçili: {0} / {1} hücre": "Selected: {0} / {1} cells",

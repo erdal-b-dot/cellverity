@@ -601,6 +601,23 @@ def test_toolbar_fits_small_screen():
         i18n.set_language(cur)
 
 
+def test_id_ranges():
+    """Seçili hücre numaralarının aralığa toplanması."""
+    import desktop
+    f = desktop.id_ranges
+    assert f([]) == ""
+    assert f([5]) == "5"
+    assert f([1, 2, 3]) == "1–3"
+    assert f([1, 2, 3, 7, 12, 13]) == "1–3, 7, 12–13"
+    assert f([3, 1, 2]) == "1–3"                      # sıra önemsiz
+    assert f([2, 2, 3]) == "2–3"                      # yinelenen eleniyor
+    assert f({1, 2}) == "1–2"                         # küme de kabul
+    assert f([1, 3, 5]) == "1, 3, 5"                  # ardışık olmayan toplanmaz
+    assert f(range(1, 48)) == "1–47"                  # tümü seçili → tek aralık
+    assert f([10, 11, 13]) == "10–11, 13"             # iki elemanlı aralık da tire ile
+    assert len(f(range(1, 101))) < 10                 # 100 hücre tek aralığa iner
+
+
 if __name__ == "__main__":
     passed, skipped = 0, []
     tests = [f for name, f in list(globals().items()) if name.startswith("test_") and callable(f)]  # tanım sırası

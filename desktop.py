@@ -91,6 +91,23 @@ def message(parent, kind: str, text: str, ask: bool = False) -> bool:
     return box.exec() == QMessageBox.StandardButton.Yes
 
 
+def id_ranges(ids) -> str:
+    """Hücre numaralarını okunur hale getirir: [1,2,3,7,12,13] → "1–3, 7, 12–13".
+    Tümü seçiliyken 47 sayı yerine tek bir "1–47" yazılır; panel taşmaz."""
+    ids = sorted({int(i) for i in ids})
+    if not ids:
+        return ""
+    parts, start, prev = [], ids[0], ids[0]
+    for i in ids[1:]:
+        if i == prev + 1:
+            prev = i
+            continue
+        parts.append(f"{start}–{prev}" if prev > start else str(start))
+        start = prev = i
+    parts.append(f"{start}–{prev}" if prev > start else str(start))
+    return ", ".join(parts)
+
+
 def refresh_labels():
     """Dile bağlı modül etiketleri (tablo başlıkları, görüntü modu, dosya süzgeci). Dil değişince yeniden çağrılır
     (açılışta dil bunlardan önce seçilir; ekran görüntüsü/test gibi sonradan dil değiştiren kullanımlar için)."""
@@ -411,6 +428,8 @@ class InfoPanel(QWidget):
         row.addWidget(self.btn_none)
         sl.addLayout(row)
         self.sel_info = QLabel(T("Seçili: —"))
+        self.sel_info.setWordWrap(True)   # numara listesi panel genişliğini zorlamasın
+        self.sel_info.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)   # numaralar kopyalanabilsin
         sl.addWidget(self.sel_info)
         self.qc_auto = QCheckBox(T("Kalite kontrolünden kalanları dışla"))
         self.qc_auto.setChecked(True)
@@ -1457,6 +1476,7 @@ class MainWindow(QMainWindow):
         p.bar_um.setValue(0)
         p.calib_warn.hide()
         p.sel_info.setText(T("Seçili: —"))
+        p.sel_info.setToolTip("")
         p.bg_info.setText(T("Background ortalaması: —"))
         p.bg_auto.setChecked(True)
         self.fill_table(None)
@@ -1922,7 +1942,14 @@ class MainWindow(QMainWindow):
         else:
             self.boxes = list(self.manual_boxes)
         p.btn_bg_clear.setEnabled(p.bg_manual.isChecked() and bool(self.manual_boxes))
-        p.sel_info.setText(T("Seçili: {0} / {1} hücre").format(len(self.selected), len(a.cell_ids)))
+        nums = id_ranges(self.selected)
+        txt = T("Seçili: {0} / {1} hücre").format(len(self.selected), len(a.cell_ids))
+        if nums:
+            # çok dağınık seçimde panel uzamasın: kırpılır, tamamı ipucunda durur
+            short = nums if len(nums) <= 90 else nums[:90].rsplit(",", 1)[0] + " …"
+            txt += "<br><span style='color:{dim}'>#{0}</span>".format(short, **theme.COLORS)
+        p.sel_info.setText(txt)
+        p.sel_info.setToolTip(T("Seçili hücre numaraları:\n{0}").format(nums) if nums else "")
         n_qc, n_man = len(self.qc_failed()), len(self.exclusions)
         p.qc_info.setText(T("<span style='color:{warn}'>QC: {0} hücre</span> · "
                             "<span style='color:{bad}'>elle dışlanan: {1}</span>").format(n_qc, n_man, **theme.COLORS)

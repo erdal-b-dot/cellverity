@@ -214,6 +214,7 @@ DP74 + cellSens için bilinen değerler: **20 µm = 138 px → 0.1449 µm/px (40
 ### 6.4 Hücre seçmek
 - Hücreye **tıklayın** → sarı olur, ölçülür; tekrar tıklayın → bırakılır.
 - **Tüm hücreleri seç** / **Seçimi temizle**.
+- Düğmelerin altında **Seçili: 5 / 47 hücre** ve bir alt satırda seçilen hücrelerin numaraları yazar (**#1, 3–5, 10**). Ardışık numaralar aralığa toplanır, yani hepsi seçiliyse tek bir **#1–47** görürsünüz. Numaralar fareyle seçilip kopyalanabilir; liste panele sığmayacak kadar uzunsa tamamı fare ipucunda durur.
 - Görüntü kenarında **kesilmiş** hücreleri ölçmeyin (alanları eksik ölçülür).
 
 ### 6.4.1 Kalite kontrol ve gerekçeli dışlama
