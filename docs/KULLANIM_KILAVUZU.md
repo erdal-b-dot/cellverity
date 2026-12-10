@@ -224,6 +224,8 @@ DP74 + cellSens için bilinen değerler: **20 µm = 138 px → 0.1449 µm/px (40
   - **çekirdeği kısmi**: hücrenin içindeki çekirdek alanı görüntüdeki medyanın < %30'u (kesik ya da yanlış ayrılmış hücre parçası),
   - **piknotik çekirdek**: çekirdek alanı medyanın < %50'si **ve** DAPI parlaklığı medyanın > 1.5 katı (apoptotik çekirdek için **sezgisel** ölçüt; gözle kontrol edin).
 - **Elle dışlama** — hücreye **sağ tıklayın** ▸ gerekçe seçin: *apoptotik / piknotik, mitotik, çakışık / ayrılamıyor, odak dışı, debris / hücre değil, diğer*. Hücre **kırmızı** çizilir. Geri almak için yine sağ tık ▸ *Dışlamayı kaldır* (ya da hücreye tıklayıp seçin).
+  - **Trackpad'de sağ tık:** MacBook trackpad'inde iki parmakla dokunabilir, ya da **⌃ (Control) tuşunu basılı tutup tek parmakla tıklayabilirsiniz** — ikisi de sağ tık sayılır.
+  - **Klavye kısayolu (v2.3.0):** imleci hücrenin üzerine getirip **⌘⇧D** (Windows/Linux: **Ctrl+Shift+D**) tuşlayın — aynı menü imlecin altındaki hücre için açılır. Menüde **1…6** gerekçeyi, **0** *Dışlamayı kaldır*'ı seçer (macOS'ta rakam öğeyi vurgular, **Enter** uygular; Windows/Linux'ta rakam doğrudan uygular). Fare kullanmadan çok sayıda hücreyi hızlıca dışlamak için pratiktir.
 - QC'den kalan bir hücreyi yine de ölçmek isterseniz üzerine tıklayıp seçin; bayrağı `QC_flags` sütununda kalır.
 - Dışlanan her hücre gerekçesiyle Excel'in **Excluded_cells** sayfasına, sayıları **Exclusion_summary** sayfasına yazılır. Makalede "n hücre dışlandı (x doymuş, y apoptotik…)" diye raporlayabilirsiniz.
 - Hücre seçimi ve örnekleme kuralları için önerilen yaklaşım: önceden tanımlı ölçüt, sistematik alan seçimi, grubu bilmeden (kör) dışlama, ≥ 3 bağımsız deney.

@@ -222,6 +222,8 @@ Known values for DP74 + cellSens: **20 µm = 138 px → 0.1449 µm/px (40×)**; 
   - **partial nucleus**: nuclear area inside the cell < 30% of the image median (a cut-off or wrongly separated cell fragment),
   - **pyknotic nucleus**: nuclear area < 50% of the median **and** DAPI intensity > 1.5× the median (a **heuristic** criterion for apoptotic nuclei; check visually).
 - **Manual exclusion** — **right-click** a cell ▸ choose a reason: *apoptotic / pyknotic, mitotic, overlapping / not separable, out of focus, debris / not a cell, other*. The cell is outlined in **red**. To undo: right-click ▸ *Remove exclusion* (or click to select the cell).
+  - **Right-click on a trackpad:** on a MacBook trackpad either tap with two fingers or **hold ⌃ (Control) and click with one finger** — both count as a right-click.
+  - **Keyboard shortcut (v2.3.0):** put the pointer over a cell and press **⌘⇧D** (Windows/Linux: **Ctrl+Shift+D**) — the same menu opens for the cell under the pointer. In the menu **1…6** pick the reason and **0** picks *Remove exclusion* (on macOS the digit highlights the item and **Enter** applies it; on Windows/Linux the digit applies it directly). Handy for excluding many cells quickly without the mouse.
 - To measure a QC-flagged cell anyway, click to select it; its flag stays in the `QC_flags` column.
 - Every excluded cell is written with its reason to the **Excluded_cells** sheet in Excel, with counts in **Exclusion_summary** — report as "n cells were excluded (x saturated, y apoptotic …)".
 - Recommended approach to cell selection and sampling: predefined criteria, systematic field selection, exclusions made blind to treatment group, ≥ 3 independent experiments.
