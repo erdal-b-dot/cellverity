@@ -63,7 +63,7 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) (bug report
 ## Citation
 Balcan E. (2026). *CellVerity: verifiable per-cell fluorescence (CTCF) quantification for immunocytochemistry images* (Version 2.3.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23860020
 
-- v2.3.0: DOI, Zenodo sürümü yayımlandığında eklenecek
+- v2.3.0: [10.5281/zenodo.25070742](https://doi.org/10.5281/zenodo.25070742)
 - v2.2.0: [10.5281/zenodo.23978391](https://doi.org/10.5281/zenodo.23978391)
 - v2.1.0: [10.5281/zenodo.23884562](https://doi.org/10.5281/zenodo.23884562)
 - v2.0.0 (as ICC CTCF Ölçer): [10.5281/zenodo.23860021](https://doi.org/10.5281/zenodo.23860021)
